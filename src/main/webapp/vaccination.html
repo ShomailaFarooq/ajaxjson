@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="ISO-8859-1">
+<link rel="stylesheet" href="mycss.css"></link>
+<title>Covid Vaccination Preference Survey</title>
+<script src="myscript.js">
+</script>
+<script >
+
+function displayData(plist){
+	
+     var proddata=JSON.parse(plist);
+  
+    if(document.getElementById("covaxin").checked)
+{
+	
+	   str="<table border='2' bgcolor='FFFF99'><tr><th>Name</th><th>Second Dose</th><th>Side Effects</th><th>Precautions</th></tr>"
+	  for(p of proddata["covaxin"]){
+		  str+="<tr>";
+		  str+="<td>"+p.name+"</td><td>"+p.seconddose+"</td><td>"+p.sideeffects+"</td><td>"+p.precautions+"</td>";
+		  str+="</tr>";
+	  }
+	   
+}
+   else if(document.getElementById("covishield").checked)
+{
+   
+	   str="<table border='2' bgcolor='FFFF99'><tr><th>Name</th><th>Second Dose</th><th>Side Effects</th><th>Precautions</th></tr>"
+	  for(p of proddata["covishield"]){
+		  str+="<tr>";
+		  str+="<td>"+p.name+"</td><td>"+p.seconddose+"</td><td>"+p.sideeffects+"</td><td>"+p.precautions+"</td>";
+		  str+="</tr>";  
+	  }
+}
+   
+	  str+="</table>";
+	 
+	  document.getElementById("mydiv").innerHTML=str;
+	  
+	  
+}
+
+function getData(){
+	
+	  //1. create object
+	  xhr = new XMLHttpRequest();
+	  //2. generate request
+	   if(document.getElementById("covaxin").checked)
+	   {  url="http://localhost:8080/ajaxjson/Covaxin.json";
+		   xhr.open('GET','Covaxin.json',true);}
+	   else if(document.getElementById("covishield").checked)
+		   {  url="http://localhost:8080/ajaxjson/Covishield.json";
+		   xhr.open('GET','Covishield.json',true);}
+	  //3. configure the request
+	  xhr.onreadystatechange=function(){
+		  //alert("ready state"+xhr.readyState);
+		  if((xhr.readyState==4) && (xhr.status==200)){
+			  var plist=xhr.responseText;
+			  displayData(plist);
+			  
+		  }
+	 }
+	  //4. send the reuest
+	 xhr.send(); 
+  
+	
+}
+
+function displayUrl()
+{
+	
+	if(document.getElementById("covaxin").checked)
+	   {  url="http://localhost:8080/ajaxjson/Covaxin.json";
+	  //document.getElementById("myurl").innerHTML="URL:		"+url;
+	   }
+	 else if(document.getElementById("covishield").checked)
+	   {  url="http://localhost:8080/ajaxjson/Covishield.json";
+	  //document.getElementById("myurl").innerHTML="URL for Covishield:		"+url;
+	   }
+	
+	//document.write ( makeClickable ( url ) );
+	//document.body.appendChild ( makeDOMClickable ( url ) );
+	var text=url;
+	  var exp = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
+	  var text1=text.replace(exp, "<a href='$1'>$1</a>");
+	  var exp2 =/(^|[^\/])(www\.[\S]+(\b|$))/gim;
+	  document.getElementById("myurl").innerHTML+=text1.replace(exp2, '$1<a target="_blank" href="http://$2">$2</a>');
+}
+
+</script>
+</head>
+<body>
+<span id="sp1"></span>
+<h1 style="text-align:center;">Covid Vaccination Preference Survey</h1>
+
+<form method= "post" >
+ <table align="center" >
+  <tr><td>Name </td><td><input style="margin-left:18px" type="text" name="nm" id="nm" placeholder="enter name" autofocus  minlength="6"></td><td><p id="nmerr"></p></td></tr>
+  <br/> 
+  <tr><td>Gender </td><td><input style="margin-left:18px" type="text" name="gender" id="gender" placeholder="enter gender" ></td><td><p id="gerr"></p></td></tr>
+  
+  
+  <tr><td>Age</td><td><input style="margin-left:18px" type="number" name="age" id="age" autofocus required min="18" max="60" ></td><td><p id="aerr"></p></td></tr>
+  
+  <tr><td>Preference</td><td><input type="radio" name="preference" id="covaxin" value="covaxin"><label for="covaxin">Covaxin</label>
+               <input type="radio" name="preference" id="covishield" value="covishield" checked><label for="covishield">Covishield</label>
+               </td><td><p id="perr"></p></td></tr>                 
+  </table>
+  <br/> 
+  <button type="button" style="color: white; background-color:MediumVioletRed;margin:auto;border:2px solid black;font-weight : bold;border-radius: 12px;
+					font-size: 22px;display:block"onclick="validateData()">Submit</button>
+  
+</form>
+<br/>
+<div id="mydata" align="center">
+My Details:
+</div>
+<br/>
+<br/>
+<div id="mydiv" align="center">
+Preference Details:
+</div>
+<br/>
+<br/>
+<div id="myurl" align="center">
+Click on the Link for details of your Preference:
+<br/>
+</div>
+<br/>
+</body>
+</html>

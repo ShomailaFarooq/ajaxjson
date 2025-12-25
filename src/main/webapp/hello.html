@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="ISO-8859-1">
+<title>Insert title here</title>
+<script>
+function displayData(plist){
+	var proddata=JSON.parse(plist);
+	str="<table border='2'><tr><th>Id</th><th>Name</th><th>qty</th><th>price</th></th>"
+	for(p of proddata["products"]){//array of js objects
+		str+="<tr>";
+		  str+="<td>"+p.id+"</td><td>"+p.name+"</td><td>"+p.qty+"</td><td>"+p.price+"</td>";
+		  str+="</tr>";
+	}
+	str+="</table>";
+	document.getElementById("mydiv").innerHTML=str;
+	}
+function getData(){
+	//1.create object
+	xhr = new XMLHttpRequest();
+	//2.generate request
+	xhr.open('GET','product.json',true);
+	//3.configure the request- readystate req sent=1,server got req=2,resp gen=3, resp received=4
+	xhr.onreadystatechange=function(){
+		alert("ready state"+xhr.readyState);
+		if((xhr.readyState==4) && (xhr.status==200)) {//eg 404 not found
+			//alert(xhr.responseText);
+		   var plist=xhr.responseText;
+		   displayData(plist);
+		}
+	}
+	//4.send the request
+	xhr.send();
+
+}
+</script>
+</head>
+<body>
+<h1> Hello World!!</h1>
+<button type="button" name="btn" onclick="getData()">getJSON DATA</button>
+<div id="mydiv">
+</div>
+</body>
+</html>
